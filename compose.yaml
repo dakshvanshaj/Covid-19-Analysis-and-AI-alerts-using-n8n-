@@ -42,6 +42,9 @@ services:
             - NODE_ENV=production #optimized internal processes
             - WEBHOOK_URL=http://localhost:5678/
             - GENERIC_TIMEZONE=Asia/Kolkata
+            - ALERT_EMAIL_TO=${ALERT_EMAIL_TO}
+            # n8n 2.x blocks $env in expressions by default; the alert email node reads ALERT_EMAIL_TO
+            - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
         volumes:
             - n8n_data:/home/node/.n8n
         depends_on:

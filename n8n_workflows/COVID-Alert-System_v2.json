@@ -19,8 +19,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "=INSERT INTO alert_feedback (state, alert_date, status) VALUES ('{{ $json.query.state }}', '{{ $json.query.date }}', '{{ $json.query.status }}')",
-        "options": {}
+        "query": "INSERT INTO alert_feedback (state, alert_date, status) VALUES ($1, $2, $3)",
+        "options": {
+          "queryReplacement": "={{ [$json.query.state, $json.query.date, $json.query.status] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -60,7 +62,7 @@
     {
       "parameters": {
         "fromEmail": "alerts@health-system.test",
-        "toEmail": "davevanshaj55646@gmail.com",
+        "toEmail": "={{ $env.ALERT_EMAIL_TO }}",
         "subject": "=🚨 COVID-19 CRITICAL RISK ALERT: {{ $json.count }} States Flagged",
         "html": "={{ $node[\"AI Intelligence\"].json.text.replace(/^```html|```$/g, '').trim() }}",
         "options": {}
@@ -100,8 +102,10 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "=INSERT INTO latest_ai_report (report_html) VALUES ('{{ $('AI Intelligence').item.json.text }}')",
-        "options": {}
+        "query": "INSERT INTO latest_ai_report (report_html) VALUES ($1)",
+        "options": {
+          "queryReplacement": "={{ [$('AI Intelligence').item.json.text] }}"
+        }
       },
       "type": "n8n-nodes-base.postgres",
       "typeVersion": 2.6,
@@ -121,7 +125,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT \n    state, \n    daily_new_cases, \n    positive_test_rate, \n    weighted_risk_score \nFROM v_critical_alerts \nWHERE date = (SELECT MAX(date) FROM v_critical_alerts);",
+        "query": "SELECT \n    date, \n    state, \n    daily_new_cases, \n    positive_test_rate, \n    weighted_risk_score \nFROM v_critical_alerts \nWHERE date = (SELECT MAX(date) FROM v_critical_alerts);",
         "options": {}
       },
       "type": "n8n-nodes-base.postgres",

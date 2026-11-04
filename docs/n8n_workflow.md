@@ -66,6 +66,8 @@ To run this blueprint, you must configure two credentials in n8n:
 
     *   Requires a **Google AI API Key** from the Google AI Studio.
 
+3.  **Alert recipient**: set `ALERT_EMAIL_TO` in your `.env` (passed to the n8n container by `compose.yaml`); the "Send Alert Email" node reads it and fails without it.
+
 ---
 
 ## Troubleshooting the "Audit"
